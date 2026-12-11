@@ -3,13 +3,13 @@ package service
 import (
 	"context"
 
-	"github.com/Caknoooo/go-gin-clean-starter/database/entities"
-	"github.com/Caknoooo/go-gin-clean-starter/modules/auth/dto"
-	authRepo "github.com/Caknoooo/go-gin-clean-starter/modules/auth/repository"
-	userDto "github.com/Caknoooo/go-gin-clean-starter/modules/user/dto"
-	"github.com/Caknoooo/go-gin-clean-starter/modules/user/repository"
-	"github.com/Caknoooo/go-gin-clean-starter/pkg/helpers"
-	"github.com/Caknoooo/go-gin-clean-starter/pkg/utils"
+	"github.com/spark-ngyn/backend/database/entities"
+	"github.com/spark-ngyn/backend/modules/auth/dto"
+	authRepo "github.com/spark-ngyn/backend/modules/auth/repository"
+	userDto "github.com/spark-ngyn/backend/modules/user/dto"
+	"github.com/spark-ngyn/backend/modules/user/repository"
+	"github.com/spark-ngyn/backend/pkg/helpers"
+	"github.com/spark-ngyn/backend/pkg/utils"
 	"github.com/google/uuid"
 	"gorm.io/gorm"
 )

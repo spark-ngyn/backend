@@ -1,7 +1,7 @@
 package validation
 
 import (
-	"github.com/Caknoooo/go-gin-clean-starter/modules/user/dto"
+	"github.com/spark-ngyn/backend/modules/user/dto"
 	"github.com/go-playground/validator/v10"
 )
 

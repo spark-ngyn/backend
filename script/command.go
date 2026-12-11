@@ -1,14 +1,14 @@
 package script
 
 import (
-	_ "github.com/Caknoooo/go-gin-clean-starter/database/migrations"
+	_ "github.com/spark-ngyn/backend/database/migrations"
 	"log"
 	"os"
 	"strconv"
 	"strings"
 
-	"github.com/Caknoooo/go-gin-clean-starter/database"
-	"github.com/Caknoooo/go-gin-clean-starter/pkg/constants"
+	"github.com/spark-ngyn/backend/database"
+	"github.com/spark-ngyn/backend/pkg/constants"
 	"github.com/samber/do"
 	"gorm.io/gorm"
 )

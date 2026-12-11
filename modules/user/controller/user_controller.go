@@ -3,12 +3,12 @@ package controller
 import (
 	"net/http"
 
-	"github.com/Caknoooo/go-gin-clean-starter/modules/user/dto"
-	"github.com/Caknoooo/go-gin-clean-starter/modules/user/query"
-	"github.com/Caknoooo/go-gin-clean-starter/modules/user/service"
-	"github.com/Caknoooo/go-gin-clean-starter/modules/user/validation"
-	"github.com/Caknoooo/go-gin-clean-starter/pkg/constants"
-	"github.com/Caknoooo/go-gin-clean-starter/pkg/utils"
+	"github.com/spark-ngyn/backend/modules/user/dto"
+	"github.com/spark-ngyn/backend/modules/user/query"
+	"github.com/spark-ngyn/backend/modules/user/service"
+	"github.com/spark-ngyn/backend/modules/user/validation"
+	"github.com/spark-ngyn/backend/pkg/constants"
+	"github.com/spark-ngyn/backend/pkg/utils"
 	"github.com/Caknoooo/go-pagination"
 	"github.com/gin-gonic/gin"
 	"github.com/samber/do"

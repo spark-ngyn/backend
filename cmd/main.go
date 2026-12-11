@@ -4,11 +4,11 @@ import (
 	"log"
 	"os"
 
-	"github.com/Caknoooo/go-gin-clean-starter/middlewares"
-	"github.com/Caknoooo/go-gin-clean-starter/modules/auth"
-	"github.com/Caknoooo/go-gin-clean-starter/modules/user"
-	"github.com/Caknoooo/go-gin-clean-starter/providers"
-	"github.com/Caknoooo/go-gin-clean-starter/script"
+	"github.com/spark-ngyn/backend/middlewares"
+	"github.com/spark-ngyn/backend/modules/auth"
+	"github.com/spark-ngyn/backend/modules/user"
+	"github.com/spark-ngyn/backend/providers"
+	"github.com/spark-ngyn/backend/script"
 	"github.com/samber/do"
 
 	"github.com/common-nighthawk/go-figure"

@@ -1,10 +1,10 @@
 package user
 
 import (
-	"github.com/Caknoooo/go-gin-clean-starter/middlewares"
-	"github.com/Caknoooo/go-gin-clean-starter/modules/auth/service"
-	"github.com/Caknoooo/go-gin-clean-starter/modules/user/controller"
-	"github.com/Caknoooo/go-gin-clean-starter/pkg/constants"
+	"github.com/spark-ngyn/backend/middlewares"
+	"github.com/spark-ngyn/backend/modules/auth/service"
+	"github.com/spark-ngyn/backend/modules/user/controller"
+	"github.com/spark-ngyn/backend/pkg/constants"
 	"github.com/gin-gonic/gin"
 	"github.com/samber/do"
 )

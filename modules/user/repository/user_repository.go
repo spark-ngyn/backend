@@ -3,7 +3,7 @@ package repository
 import (
 	"context"
 
-	"github.com/Caknoooo/go-gin-clean-starter/database/entities"
+	"github.com/spark-ngyn/backend/database/entities"
 	"gorm.io/gorm"
 )
 

@@ -3,8 +3,8 @@ package service
 import (
 	"context"
 
-	"github.com/Caknoooo/go-gin-clean-starter/modules/user/dto"
-	"github.com/Caknoooo/go-gin-clean-starter/modules/user/repository"
+	"github.com/spark-ngyn/backend/modules/user/dto"
+	"github.com/spark-ngyn/backend/modules/user/repository"
 	"gorm.io/gorm"
 )
 

@@ -1,8 +1,8 @@
 package migrations
 
 import (
-	"github.com/Caknoooo/go-gin-clean-starter/database"
-	"github.com/Caknoooo/go-gin-clean-starter/database/entities"
+	"github.com/spark-ngyn/backend/database"
+	"github.com/spark-ngyn/backend/database/entities"
 	"gorm.io/gorm"
 )
 

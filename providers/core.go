@@ -1,14 +1,14 @@
 package providers
 
 import (
-	"github.com/Caknoooo/go-gin-clean-starter/config"
-	authController "github.com/Caknoooo/go-gin-clean-starter/modules/auth/controller"
-	authRepo "github.com/Caknoooo/go-gin-clean-starter/modules/auth/repository"
-	authService "github.com/Caknoooo/go-gin-clean-starter/modules/auth/service"
-	userController "github.com/Caknoooo/go-gin-clean-starter/modules/user/controller"
-	"github.com/Caknoooo/go-gin-clean-starter/modules/user/repository"
-	userService "github.com/Caknoooo/go-gin-clean-starter/modules/user/service"
-	"github.com/Caknoooo/go-gin-clean-starter/pkg/constants"
+	"github.com/spark-ngyn/backend/config"
+	authController "github.com/spark-ngyn/backend/modules/auth/controller"
+	authRepo "github.com/spark-ngyn/backend/modules/auth/repository"
+	authService "github.com/spark-ngyn/backend/modules/auth/service"
+	userController "github.com/spark-ngyn/backend/modules/user/controller"
+	"github.com/spark-ngyn/backend/modules/user/repository"
+	userService "github.com/spark-ngyn/backend/modules/user/service"
+	"github.com/spark-ngyn/backend/pkg/constants"
 	"github.com/samber/do"
 	"gorm.io/gorm"
 )

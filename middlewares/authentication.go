@@ -4,9 +4,9 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/Caknoooo/go-gin-clean-starter/modules/auth/service"
-	"github.com/Caknoooo/go-gin-clean-starter/modules/user/dto"
-	"github.com/Caknoooo/go-gin-clean-starter/pkg/utils"
+	"github.com/spark-ngyn/backend/modules/auth/service"
+	"github.com/spark-ngyn/backend/modules/user/dto"
+	"github.com/spark-ngyn/backend/pkg/utils"
 	"github.com/gin-gonic/gin"
 )
 
