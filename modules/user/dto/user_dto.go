@@ -2,7 +2,6 @@ package dto
 
 import (
 	"errors"
-	"mime/multipart"
 )
 
 const (
@@ -47,21 +46,22 @@ var (
 
 type (
 	UserCreateRequest struct {
-		Name       string                `json:"name" form:"name" binding:"required,min=2,max=100"`
-		TelpNumber string                `json:"telp_number" form:"telp_number" binding:"omitempty,min=8,max=20"`
-		Email      string                `json:"email" form:"email" binding:"required,email"`
-		Password   string                `json:"password" form:"password" binding:"required,min=8"`
-		Image      *multipart.FileHeader `json:"image" form:"image"`
+		Name       string  `json:"name" form:"name" binding:"required,min=2,max=100"`
+		TelpNumber string  `json:"telp_number" form:"telp_number" binding:"omitempty,min=8,max=20"`
+		Email      string  `json:"email" form:"email" binding:"required,email"`
+		Nip        *string `json:"nip" form:"nip" binding:"omitempty,numeric,max=30"`
+		Password   string  `json:"password" form:"password" binding:"required,min=8"`
 	}
 
 	UserResponse struct {
-		ID         string `json:"id"`
-		Name       string `json:"name"`
-		Email      string `json:"email"`
-		TelpNumber string `json:"telp_number"`
-		Role       string `json:"role"`
-		ImageUrl   string `json:"image_url"`
-		IsVerified bool   `json:"is_verified"`
+		ID         string  `json:"id"`
+		Name       string  `json:"name"`
+		Email      string  `json:"email"`
+		TelpNumber string  `json:"telp_number"`
+		Nip        *string `json:"nip"`
+		Role       string  `json:"role"`
+		ImageUrl   string  `json:"image_url"`
+		IsVerified bool    `json:"is_verified"`
 	}
 	UserUpdateRequest struct {
 		Name       string `json:"name" form:"name" binding:"omitempty,min=2,max=100"`
@@ -70,12 +70,13 @@ type (
 	}
 
 	UserUpdateResponse struct {
-		ID         string `json:"id"`
-		Name       string `json:"name"`
-		TelpNumber string `json:"telp_number"`
-		Role       string `json:"role"`
-		Email      string `json:"email"`
-		IsVerified bool   `json:"is_verified"`
+		ID         string  `json:"id"`
+		Name       string  `json:"name"`
+		TelpNumber string  `json:"telp_number"`
+		Nip        *string `json:"nip"`
+		Role       string  `json:"role"`
+		Email      string  `json:"email"`
+		IsVerified bool    `json:"is_verified"`
 	}
 
 	SendVerificationEmailRequest struct {
@@ -92,7 +93,8 @@ type (
 	}
 
 	UserLoginRequest struct {
-		Email    string `json:"email" form:"email" binding:"required"`
-		Password string `json:"password" form:"password" binding:"required"`
+		// Identifier is an email address or a NIP (employee number)
+		Identifier string `json:"identifier" form:"identifier" binding:"required"`
+		Password   string `json:"password" form:"password" binding:"required"`
 	}
 )

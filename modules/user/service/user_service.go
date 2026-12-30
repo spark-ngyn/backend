@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"errors"
 
 	"github.com/spark-ngyn/backend/modules/user/dto"
 	"github.com/spark-ngyn/backend/modules/user/repository"
@@ -40,6 +41,7 @@ func (s *userService) GetUserById(ctx context.Context, userId string) (dto.UserR
 		Name:       user.Name,
 		Email:      user.Email,
 		TelpNumber: user.TelpNumber,
+		Nip:        user.Nip,
 		Role:       user.Role,
 		ImageUrl:   user.ImageUrl,
 		IsVerified: user.IsVerified,
@@ -55,7 +57,14 @@ func (s *userService) Update(ctx context.Context, req dto.UserUpdateRequest, use
 	if req.Name != "" {
 		user.Name = req.Name
 	}
-	if req.Email != "" {
+	if req.Email != "" && req.Email != user.Email {
+		_, taken, err := s.userRepository.CheckEmail(ctx, s.db, req.Email)
+		if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+			return dto.UserUpdateResponse{}, err
+		}
+		if taken {
+			return dto.UserUpdateResponse{}, dto.ErrEmailAlreadyExists
+		}
 		user.Email = req.Email
 	}
 	if req.TelpNumber != "" {
@@ -71,6 +80,7 @@ func (s *userService) Update(ctx context.Context, req dto.UserUpdateRequest, use
 		ID:         updatedUser.ID.String(),
 		Name:       updatedUser.Name,
 		TelpNumber: updatedUser.TelpNumber,
+		Nip:        updatedUser.Nip,
 		Role:       updatedUser.Role,
 		Email:      updatedUser.Email,
 		IsVerified: updatedUser.IsVerified,

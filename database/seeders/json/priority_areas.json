@@ -1,0 +1,7 @@
+[
+  {"id":"kota-tangerang-selatan","sort_order":1,"name":"Kota Tangerang Selatan","short_name":"Tangsel","province_id":"banten","score":91,"recommendation":"invest","note":"BSD dan Bintaro: pemilik padat, antre di jam pulang kerja","position":[-6.29,106.71],"pill_at":[-7.42,106.1],"pilot":false},
+  {"id":"kota-bekasi","sort_order":2,"name":"Kota Bekasi","short_name":"Bekasi","province_id":"jabar","score":87,"recommendation":"invest","note":"Komuter ke Jakarta, SPKLU umum masih jarang","position":[-6.24,106.99],"pill_at":[-5.92,107.65],"pilot":false},
+  {"id":"kota-bandung","sort_order":3,"name":"Kota Bandung","short_name":"Bandung","province_id":"jabar","score":80,"recommendation":"partnership","note":"Ramai akhir pekan, mal dan hotel siap bermitra","position":[-6.91,107.61],"pill_at":[-6.55,107.85],"pilot":false},
+  {"id":"kota-yogyakarta","sort_order":4,"name":"Kota Yogyakarta","short_name":"Yogyakarta","province_id":"diy","score":74,"recommendation":"partnership","note":"Kota wisata, baru sedikit SPKLU umum","position":[-7.8,110.37],"pill_at":[-8.45,110.45],"pilot":false},
+  {"id":"kota-surabaya","sort_order":5,"name":"Kota Surabaya","short_name":"Surabaya","province_id":"jatim","score":70,"recommendation":"optimize","note":"SPKLU cukup, pemakaian belum merata antarlokasi","position":[-7.27,112.68],"pill_at":[-6.45,112.2],"pilot":true}
+]

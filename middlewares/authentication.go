@@ -4,10 +4,11 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/gin-gonic/gin"
 	"github.com/spark-ngyn/backend/modules/auth/service"
 	"github.com/spark-ngyn/backend/modules/user/dto"
+	"github.com/spark-ngyn/backend/pkg/constants"
 	"github.com/spark-ngyn/backend/pkg/utils"
-	"github.com/gin-gonic/gin"
 )
 
 func Authenticate(jwtService service.JWTService) gin.HandlerFunc {
@@ -20,35 +21,32 @@ func Authenticate(jwtService service.JWTService) gin.HandlerFunc {
 			return
 		}
 
-		if !strings.Contains(authHeader, "Bearer ") {
+		token, isBearer := strings.CutPrefix(authHeader, "Bearer ")
+		userID, role, err := "", "", error(nil)
+		if isBearer {
+			userID, role, err = jwtService.ParseToken(token)
+		}
+		// The role check keeps emailed one-time tokens from working as access tokens
+		if !isBearer || err != nil || (role != constants.ENUM_ROLE_ADMIN && role != constants.ENUM_ROLE_USER) {
 			response := utils.BuildResponseFailed(dto.MESSAGE_FAILED_PROSES_REQUEST, dto.MESSAGE_FAILED_TOKEN_NOT_VALID, nil)
 			ctx.AbortWithStatusJSON(http.StatusUnauthorized, response)
 			return
 		}
 
-		authHeader = strings.Replace(authHeader, "Bearer ", "", -1)
-		token, err := jwtService.ValidateToken(authHeader)
-		if err != nil {
-			response := utils.BuildResponseFailed(dto.MESSAGE_FAILED_PROSES_REQUEST, dto.MESSAGE_FAILED_TOKEN_NOT_VALID, nil)
-			ctx.AbortWithStatusJSON(http.StatusUnauthorized, response)
-			return
-		}
+		ctx.Set("user_id", userID)
+		ctx.Set("role", role)
+		ctx.Next()
+	}
+}
 
-		if !token.Valid {
+// AdminOnly must run after Authenticate.
+func AdminOnly() gin.HandlerFunc {
+	return func(ctx *gin.Context) {
+		if ctx.GetString("role") != constants.ENUM_ROLE_ADMIN {
 			response := utils.BuildResponseFailed(dto.MESSAGE_FAILED_PROSES_REQUEST, dto.MESSAGE_FAILED_DENIED_ACCESS, nil)
-			ctx.AbortWithStatusJSON(http.StatusUnauthorized, response)
+			ctx.AbortWithStatusJSON(http.StatusForbidden, response)
 			return
 		}
-
-		userId, err := jwtService.GetUserIDByToken(authHeader)
-		if err != nil {
-			response := utils.BuildResponseFailed(dto.MESSAGE_FAILED_PROSES_REQUEST, err.Error(), nil)
-			ctx.AbortWithStatusJSON(http.StatusUnauthorized, response)
-			return
-		}
-
-		ctx.Set("token", authHeader)
-		ctx.Set("user_id", userId)
 		ctx.Next()
 	}
 }

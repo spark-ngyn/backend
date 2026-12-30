@@ -1,0 +1,23 @@
+[
+  {"id":"gi-tandes","region_id":"sby-barat","name":"GI Tandes","lat":-7.2565,"lng":112.6837},
+  {"id":"gi-darmo-grande","region_id":"sby-barat","name":"GI Darmo Grande","lat":-7.27901,"lng":112.688},
+  {"id":"gi-babatan","region_id":"sby-barat","name":"GI Babatan","lat":-7.3045,"lng":112.679},
+  {"id":"bulungan-gi-csw","region_id":"bulungan","name":"GI CSW","lat":-6.23914,"lng":106.79807},
+  {"id":"bulungan-gi-pondok-indah","region_id":"bulungan","name":"GI Pondok Indah","lat":-6.29242,"lng":106.77102},
+  {"id":"bulungan-gi-duren-tiga","region_id":"bulungan","name":"GI Duren Tiga","lat":-6.2585,"lng":106.83456},
+  {"id":"serpong-gi-alam-sutera","region_id":"serpong","name":"GI Alam Sutera","lat":-6.22023,"lng":106.65647},
+  {"id":"serpong-gi-lengkong","region_id":"serpong","name":"GI Lengkong","lat":-6.30522,"lng":106.65842},
+  {"id":"serpong-gi-bintaro","region_id":"serpong","name":"GI Bintaro","lat":-6.27267,"lng":106.74029},
+  {"id":"bekasi-gi-bekasi-ii","region_id":"bekasi","name":"GI Bekasi II","lat":-6.22293,"lng":106.98311},
+  {"id":"bekasi-gi-poncol-baru","region_id":"bekasi","name":"GI Poncol Baru","lat":-6.25305,"lng":107.00097},
+  {"id":"bekasi-gi-jatiwaringin","region_id":"bekasi","name":"GI Jatiwaringin","lat":-6.2757,"lng":106.96231},
+  {"id":"bandung-gi-bengkok","region_id":"bandung","name":"GI Bengkok","lat":-6.86213,"lng":107.62432},
+  {"id":"bandung-gi-cigereleng","region_id":"bandung","name":"GI Cigereleng","lat":-6.95245,"lng":107.61406},
+  {"id":"bandung-gi-kiaracondong","region_id":"bandung","name":"GI Kiaracondong","lat":-6.93658,"lng":107.65378},
+  {"id":"semarang-gi-kalisari","region_id":"semarang","name":"GI Kalisari","lat":-6.99187,"lng":110.40515},
+  {"id":"semarang-gi-pandean-lamper","region_id":"semarang","name":"GI Pandean Lamper","lat":-6.99404,"lng":110.4409},
+  {"id":"semarang-gi-semarang","region_id":"semarang","name":"GI Semarang","lat":-7.05006,"lng":110.427},
+  {"id":"yogyakarta-gi-kentungan","region_id":"yogyakarta","name":"GI Kentungan","lat":-7.73864,"lng":110.39346},
+  {"id":"yogyakarta-gi-gejayan","region_id":"yogyakarta","name":"GI Gejayan","lat":-7.7799,"lng":110.38798},
+  {"id":"yogyakarta-gi-wirobrajan","region_id":"yogyakarta","name":"GI Wirobrajan","lat":-7.80183,"lng":110.35401}
+]

@@ -1,17 +1,18 @@
 package controller
 
 import (
+	"errors"
 	"net/http"
 
+	"github.com/Caknoooo/go-pagination"
+	"github.com/gin-gonic/gin"
+	"github.com/samber/do"
 	"github.com/spark-ngyn/backend/modules/user/dto"
 	"github.com/spark-ngyn/backend/modules/user/query"
 	"github.com/spark-ngyn/backend/modules/user/service"
 	"github.com/spark-ngyn/backend/modules/user/validation"
 	"github.com/spark-ngyn/backend/pkg/constants"
 	"github.com/spark-ngyn/backend/pkg/utils"
-	"github.com/Caknoooo/go-pagination"
-	"github.com/gin-gonic/gin"
-	"github.com/samber/do"
 	"gorm.io/gorm"
 )
 
@@ -88,6 +89,11 @@ func (c *userController) Update(ctx *gin.Context) {
 
 	userId := ctx.MustGet("user_id").(string)
 	result, err := c.userService.Update(ctx.Request.Context(), req, userId)
+	if errors.Is(err, dto.ErrEmailAlreadyExists) {
+		res := utils.BuildResponseFailed(dto.MESSAGE_FAILED_UPDATE_USER, err.Error(), nil)
+		ctx.JSON(http.StatusConflict, res)
+		return
+	}
 	if err != nil {
 		res := utils.BuildResponseFailed(dto.MESSAGE_FAILED_UPDATE_USER, err.Error(), nil)
 		ctx.JSON(http.StatusBadRequest, res)

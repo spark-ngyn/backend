@@ -1,0 +1,8 @@
+[
+  {"id":"banten","sort_order":1,"name":"Banten","ev_cars":39800,"units":581,"recommendation":"invest","score":86,"note":"Paling banyak mobil listrik per unit SPKLU di Jawa","label_at":[-6.55,105.85]},
+  {"id":"dki","sort_order":2,"name":"DKI Jakarta","ev_cars":98400,"units":1712,"recommendation":"partnership","score":78,"note":"SPKLU terbanyak, tapi lahan mahal: gandeng mal dan gedung","label_at":[-5.93,106.3]},
+  {"id":"jabar","sort_order":3,"name":"Jawa Barat","ev_cars":52700,"units":1034,"recommendation":"invest","score":82,"note":"Pemilik mobil listrik tumbuh cepat di Bekasi, Depok, Bogor","label_at":[-7.25,108.1]},
+  {"id":"jateng","sort_order":4,"name":"Jawa Tengah","ev_cars":7300,"units":421,"recommendation":"explore","score":54,"note":"Ramai saat mudik di tol Trans Jawa, sepi di luar itu","label_at":[-7.2,109.75]},
+  {"id":"diy","sort_order":5,"name":"DI Yogyakarta","ev_cars":2600,"units":63,"recommendation":"partnership","score":66,"note":"Kota wisata, SPKLU masih sedikit","label_at":[-8.2,110.1]},
+  {"id":"jatim","sort_order":6,"name":"Jawa Timur","ev_cars":8900,"units":548,"recommendation":"optimize","score":61,"note":"SPKLU sudah cukup banyak, pemakaiannya belum merata","label_at":[-7.75,112.55]}
+]
