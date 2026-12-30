@@ -14,8 +14,8 @@ import (
 type JWTService interface {
 	GenerateAccessToken(userId string, role string) string
 	GenerateRefreshToken() (string, time.Time)
-	ValidateToken(token string) (*jwt.Token, error)
-	GetUserIDByToken(token string) (string, error)
+	// ParseToken checks the signature and expiry, then returns the user id and role.
+	ParseToken(token string) (userID string, role string, err error)
 }
 
 type jwtCustomClaim struct {
@@ -34,7 +34,7 @@ type jwtService struct {
 func NewJWTService() JWTService {
 	return &jwtService{
 		secretKey:     getSecretKey(),
-		issuer:        "Template",
+		issuer:        "spark-engine",
 		accessExpiry:  time.Minute * 15,
 		refreshExpiry: time.Hour * 24 * 7,
 	}
@@ -43,7 +43,7 @@ func NewJWTService() JWTService {
 func getSecretKey() string {
 	secretKey := os.Getenv("JWT_SECRET")
 	if secretKey == "" {
-		secretKey = "Template"
+		log.Fatal("JWT_SECRET is not set")
 	}
 	return secretKey
 }
@@ -88,17 +88,10 @@ func (j *jwtService) parseToken(t_ *jwt.Token) (any, error) {
 	return []byte(j.secretKey), nil
 }
 
-func (j *jwtService) ValidateToken(token string) (*jwt.Token, error) {
-	return jwt.Parse(token, j.parseToken)
-}
-
-func (j *jwtService) GetUserIDByToken(token string) (string, error) {
-	tToken, err := j.ValidateToken(token)
-	if err != nil {
-		return "", err
+func (j *jwtService) ParseToken(token string) (string, string, error) {
+	claims := &jwtCustomClaim{}
+	if _, err := jwt.ParseWithClaims(token, claims, j.parseToken); err != nil {
+		return "", "", err
 	}
-
-	claims := tToken.Claims.(jwt.MapClaims)
-	id := fmt.Sprintf("%v", claims["user_id"])
-	return id, nil
+	return claims.UserID, claims.Role, nil
 }

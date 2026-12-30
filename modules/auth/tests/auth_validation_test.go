@@ -62,8 +62,8 @@ func TestAuthValidation_ValidateLoginRequest_Success(t *testing.T) {
 	authValidation := validation.NewAuthValidation()
 
 	req := userDto.UserLoginRequest{
-		Email:    "test@example.com",
-		Password: "password123",
+		Identifier: "test@example.com",
+		Password:   "password123",
 	}
 
 	err := authValidation.ValidateLoginRequest(req)

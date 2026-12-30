@@ -20,7 +20,6 @@ type UserFilter struct {
 }
 
 func (f *UserFilter) ApplyFilters(query *gorm.DB) *gorm.DB {
-	// Apply your filters here
 	return query
 }
 

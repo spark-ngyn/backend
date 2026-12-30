@@ -6,9 +6,8 @@ import (
 )
 
 func Seeder(db *gorm.DB) error {
-	if err := seeds.ListUserSeeder(db); err != nil {
+	if err := seeds.AdminSeeder(db); err != nil {
 		return err
 	}
-
-	return nil
+	return seeds.SpkluSeeder(db)
 }

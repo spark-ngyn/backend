@@ -2,15 +2,18 @@ package service
 
 import (
 	"context"
+	"errors"
+	"time"
 
+	"github.com/google/uuid"
 	"github.com/spark-ngyn/backend/database/entities"
 	"github.com/spark-ngyn/backend/modules/auth/dto"
 	authRepo "github.com/spark-ngyn/backend/modules/auth/repository"
 	userDto "github.com/spark-ngyn/backend/modules/user/dto"
 	"github.com/spark-ngyn/backend/modules/user/repository"
+	"github.com/spark-ngyn/backend/pkg/constants"
 	"github.com/spark-ngyn/backend/pkg/helpers"
 	"github.com/spark-ngyn/backend/pkg/utils"
-	"github.com/google/uuid"
 	"gorm.io/gorm"
 )
 
@@ -18,7 +21,7 @@ type AuthService interface {
 	Register(ctx context.Context, req userDto.UserCreateRequest) (userDto.UserResponse, error)
 	Login(ctx context.Context, req userDto.UserLoginRequest) (dto.TokenResponse, error)
 	RefreshToken(ctx context.Context, req dto.RefreshTokenRequest) (dto.TokenResponse, error)
-	Logout(ctx context.Context, userId string) error
+	Logout(ctx context.Context, req dto.RefreshTokenRequest) error
 	SendVerificationEmail(ctx context.Context, req userDto.SendVerificationEmailRequest) error
 	VerifyEmail(ctx context.Context, req userDto.VerifyEmailRequest) (userDto.VerifyEmailResponse, error)
 	SendPasswordReset(ctx context.Context, req dto.SendPasswordResetRequest) error
@@ -56,18 +59,15 @@ func (s *authService) Register(ctx context.Context, req userDto.UserCreateReques
 		return userDto.UserResponse{}, userDto.ErrEmailAlreadyExists
 	}
 
-	hashedPassword, err := helpers.HashPassword(req.Password)
-	if err != nil {
-		return userDto.UserResponse{}, err
-	}
-
+	// User.BeforeCreate hashes the password
 	user := entities.User{
 		ID:         uuid.New(),
 		Name:       req.Name,
 		Email:      req.Email,
 		TelpNumber: req.TelpNumber,
-		Password:   hashedPassword,
-		Role:       "user",
+		Nip:        req.Nip,
+		Password:   req.Password,
+		Role:       constants.ENUM_ROLE_USER,
 		IsVerified: false,
 	}
 
@@ -80,6 +80,7 @@ func (s *authService) Register(ctx context.Context, req userDto.UserCreateReques
 		ID:         createdUser.ID.String(),
 		Name:       createdUser.Name,
 		Email:      createdUser.Email,
+		Nip:        createdUser.Nip,
 		TelpNumber: createdUser.TelpNumber,
 		Role:       createdUser.Role,
 		IsVerified: createdUser.IsVerified,
@@ -87,9 +88,13 @@ func (s *authService) Register(ctx context.Context, req userDto.UserCreateReques
 }
 
 func (s *authService) Login(ctx context.Context, req userDto.UserLoginRequest) (dto.TokenResponse, error) {
-	user, err := s.userRepository.GetUserByEmail(ctx, s.db, req.Email)
+	// Same error for an unknown account and a wrong password, so accounts cannot be guessed
+	user, err := s.userRepository.GetUserByIdentifier(ctx, s.db, req.Identifier)
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return dto.TokenResponse{}, dto.ErrInvalidCredentials
+	}
 	if err != nil {
-		return dto.TokenResponse{}, userDto.ErrEmailNotFound
+		return dto.TokenResponse{}, err
 	}
 
 	isValid, err := helpers.CheckPassword(user.Password, []byte(req.Password))
@@ -125,35 +130,24 @@ func (s *authService) RefreshToken(ctx context.Context, req dto.RefreshTokenRequ
 		return dto.TokenResponse{}, dto.ErrRefreshTokenNotFound
 	}
 
-	accessToken := s.jwtService.GenerateAccessToken(refreshToken.UserID.String(), refreshToken.User.Role)
-	newRefreshTokenString, expiresAt := s.jwtService.GenerateRefreshToken()
-
-	err = s.refreshTokenRepository.DeleteByToken(ctx, s.db, req.RefreshToken)
-	if err != nil {
-		return dto.TokenResponse{}, err
+	if time.Now().After(refreshToken.ExpiresAt) {
+		if err := s.refreshTokenRepository.DeleteByToken(ctx, s.db, req.RefreshToken); err != nil {
+			return dto.TokenResponse{}, err
+		}
+		return dto.TokenResponse{}, dto.ErrRefreshTokenExpired
 	}
 
-	newRefreshToken := entities.RefreshToken{
-		ID:        uuid.New(),
-		UserID:    refreshToken.UserID,
-		Token:     newRefreshTokenString,
-		ExpiresAt: expiresAt,
-	}
-
-	_, err = s.refreshTokenRepository.Create(ctx, s.db, newRefreshToken)
-	if err != nil {
-		return dto.TokenResponse{}, err
-	}
-
+	// The refresh token stays the same until it expires or the user logs out: several requests
+	// may refresh at once, and rotating it would sign out all but the first.
 	return dto.TokenResponse{
-		AccessToken:  accessToken,
-		RefreshToken: newRefreshTokenString,
+		AccessToken:  s.jwtService.GenerateAccessToken(refreshToken.UserID.String(), refreshToken.User.Role),
+		RefreshToken: refreshToken.Token,
 		Role:         refreshToken.User.Role,
 	}, nil
 }
 
-func (s *authService) Logout(ctx context.Context, userId string) error {
-	return s.refreshTokenRepository.DeleteByUserID(ctx, s.db, userId)
+func (s *authService) Logout(ctx context.Context, req dto.RefreshTokenRequest) error {
+	return s.refreshTokenRepository.DeleteByToken(ctx, s.db, req.RefreshToken)
 }
 
 func (s *authService) SendVerificationEmail(ctx context.Context, req userDto.SendVerificationEmailRequest) error {
@@ -166,7 +160,7 @@ func (s *authService) SendVerificationEmail(ctx context.Context, req userDto.Sen
 		return userDto.ErrAccountAlreadyVerified
 	}
 
-	verificationToken := s.jwtService.GenerateAccessToken(user.ID.String(), "verification")
+	verificationToken := s.jwtService.GenerateAccessToken(user.ID.String(), constants.TOKEN_VERIFY_EMAIL)
 
 	subject := "Email Verification"
 	body := "Please verify your email using this token: " + verificationToken
@@ -175,13 +169,8 @@ func (s *authService) SendVerificationEmail(ctx context.Context, req userDto.Sen
 }
 
 func (s *authService) VerifyEmail(ctx context.Context, req userDto.VerifyEmailRequest) (userDto.VerifyEmailResponse, error) {
-	token, err := s.jwtService.ValidateToken(req.Token)
-	if err != nil || !token.Valid {
-		return userDto.VerifyEmailResponse{}, userDto.ErrTokenInvalid
-	}
-
-	userId, err := s.jwtService.GetUserIDByToken(req.Token)
-	if err != nil {
+	userId, purpose, err := s.jwtService.ParseToken(req.Token)
+	if err != nil || purpose != constants.TOKEN_VERIFY_EMAIL {
 		return userDto.VerifyEmailResponse{}, userDto.ErrTokenInvalid
 	}
 
@@ -204,11 +193,14 @@ func (s *authService) VerifyEmail(ctx context.Context, req userDto.VerifyEmailRe
 
 func (s *authService) SendPasswordReset(ctx context.Context, req dto.SendPasswordResetRequest) error {
 	user, err := s.userRepository.GetUserByEmail(ctx, s.db, req.Email)
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil // do not reveal which emails have an account
+	}
 	if err != nil {
-		return userDto.ErrEmailNotFound
+		return err
 	}
 
-	resetToken := s.jwtService.GenerateAccessToken(user.ID.String(), "password_reset")
+	resetToken := s.jwtService.GenerateAccessToken(user.ID.String(), constants.TOKEN_PASSWORD_RESET)
 
 	subject := "Password Reset"
 	body := "Please reset your password using this token: " + resetToken
@@ -217,13 +209,8 @@ func (s *authService) SendPasswordReset(ctx context.Context, req dto.SendPasswor
 }
 
 func (s *authService) ResetPassword(ctx context.Context, req dto.ResetPasswordRequest) error {
-	token, err := s.jwtService.ValidateToken(req.Token)
-	if err != nil || !token.Valid {
-		return dto.ErrPasswordResetToken
-	}
-
-	userId, err := s.jwtService.GetUserIDByToken(req.Token)
-	if err != nil {
+	userId, purpose, err := s.jwtService.ParseToken(req.Token)
+	if err != nil || purpose != constants.TOKEN_PASSWORD_RESET {
 		return dto.ErrPasswordResetToken
 	}
 
@@ -238,10 +225,10 @@ func (s *authService) ResetPassword(ctx context.Context, req dto.ResetPasswordRe
 	}
 
 	user.Password = hashedPassword
-	_, err = s.userRepository.Update(ctx, s.db, user)
-	if err != nil {
+	if _, err = s.userRepository.Update(ctx, s.db, user); err != nil {
 		return err
 	}
 
-	return nil
+	// A new password signs out every device
+	return s.refreshTokenRepository.DeleteByUserID(ctx, s.db, userId)
 }

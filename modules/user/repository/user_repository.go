@@ -12,6 +12,8 @@ type (
 		Register(ctx context.Context, tx *gorm.DB, user entities.User) (entities.User, error)
 		GetUserById(ctx context.Context, tx *gorm.DB, userId string) (entities.User, error)
 		GetUserByEmail(ctx context.Context, tx *gorm.DB, email string) (entities.User, error)
+		// GetUserByIdentifier finds a user by email or NIP.
+		GetUserByIdentifier(ctx context.Context, tx *gorm.DB, identifier string) (entities.User, error)
 		CheckEmail(ctx context.Context, tx *gorm.DB, email string) (entities.User, bool, error)
 		Update(ctx context.Context, tx *gorm.DB, user entities.User) (entities.User, error)
 		Delete(ctx context.Context, tx *gorm.DB, userId string) error
@@ -60,6 +62,19 @@ func (r *userRepository) GetUserByEmail(ctx context.Context, tx *gorm.DB, email 
 
 	var user entities.User
 	if err := tx.WithContext(ctx).Where("email = ?", email).Take(&user).Error; err != nil {
+		return entities.User{}, err
+	}
+
+	return user, nil
+}
+
+func (r *userRepository) GetUserByIdentifier(ctx context.Context, tx *gorm.DB, identifier string) (entities.User, error) {
+	if tx == nil {
+		tx = r.db
+	}
+
+	var user entities.User
+	if err := tx.WithContext(ctx).Where("LOWER(email) = LOWER(?) OR nip = ?", identifier, identifier).Take(&user).Error; err != nil {
 		return entities.User{}, err
 	}
 

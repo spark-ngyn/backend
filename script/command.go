@@ -7,16 +7,15 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/samber/do"
 	"github.com/spark-ngyn/backend/database"
 	"github.com/spark-ngyn/backend/pkg/constants"
-	"github.com/samber/do"
 	"gorm.io/gorm"
 )
 
 func Commands(injector *do.Injector) bool {
 	db := do.MustInvokeNamed[*gorm.DB](injector, constants.DB)
 
-	var scriptName string
 	var migrationName string
 	var rollbackBatch int
 
@@ -27,7 +26,6 @@ func Commands(injector *do.Injector) bool {
 	migrateCreate := false
 	seed := false
 	run := false
-	scriptFlag := false
 
 	for i, arg := range os.Args[1:] {
 		if arg == "--migrate" || arg == "--migrate:run" {
@@ -57,10 +55,6 @@ func Commands(injector *do.Injector) bool {
 		}
 		if arg == "--run" {
 			run = true
-		}
-		if strings.HasPrefix(arg, "--script:") {
-			scriptFlag = true
-			scriptName = strings.TrimPrefix(arg, "--script:")
 		}
 	}
 
@@ -118,20 +112,5 @@ func Commands(injector *do.Injector) bool {
 		log.Println("seeder completed successfully")
 	}
 
-	if scriptFlag {
-		if err := Script(scriptName, db); err != nil {
-			log.Fatalf("error script: %v", err)
-		}
-		log.Println("script run successfully")
-	}
-
-	if run {
-		return true
-	}
-
-	if migrateRun || migrateRollback || migrateRollbackAll || migrateStatus || migrateCreate {
-		return false
-	}
-
-	return false
+	return run
 }

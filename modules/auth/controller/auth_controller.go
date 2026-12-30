@@ -1,16 +1,17 @@
 package controller
 
 import (
+	"errors"
 	"net/http"
 
+	"github.com/gin-gonic/gin"
+	"github.com/samber/do"
 	"github.com/spark-ngyn/backend/modules/auth/dto"
 	"github.com/spark-ngyn/backend/modules/auth/service"
 	"github.com/spark-ngyn/backend/modules/auth/validation"
 	userDto "github.com/spark-ngyn/backend/modules/user/dto"
 	"github.com/spark-ngyn/backend/pkg/constants"
 	"github.com/spark-ngyn/backend/pkg/utils"
-	"github.com/gin-gonic/gin"
-	"github.com/samber/do"
 	"gorm.io/gorm"
 )
 
@@ -85,9 +86,15 @@ func (c *authController) Login(ctx *gin.Context) {
 	}
 
 	result, err := c.authService.Login(ctx.Request.Context(), req)
-	if err != nil {
+	if errors.Is(err, dto.ErrInvalidCredentials) {
 		res := utils.BuildResponseFailed(userDto.MESSAGE_FAILED_LOGIN, err.Error(), nil)
-		ctx.JSON(http.StatusBadRequest, res)
+		ctx.JSON(http.StatusUnauthorized, res)
+		return
+	}
+	if err != nil {
+		_ = ctx.Error(err)
+		res := utils.BuildResponseFailed(userDto.MESSAGE_FAILED_LOGIN, "internal server error", nil)
+		ctx.JSON(http.StatusInternalServerError, res)
 		return
 	}
 
@@ -115,10 +122,14 @@ func (c *authController) RefreshToken(ctx *gin.Context) {
 }
 
 func (c *authController) Logout(ctx *gin.Context) {
-	userId := ctx.MustGet("user_id").(string)
+	var req dto.RefreshTokenRequest
+	if err := ctx.ShouldBind(&req); err != nil {
+		res := utils.BuildResponseFailed(userDto.MESSAGE_FAILED_GET_DATA_FROM_BODY, err.Error(), nil)
+		ctx.AbortWithStatusJSON(http.StatusBadRequest, res)
+		return
+	}
 
-	err := c.authService.Logout(ctx.Request.Context(), userId)
-	if err != nil {
+	if err := c.authService.Logout(ctx.Request.Context(), req); err != nil {
 		res := utils.BuildResponseFailed(dto.MESSAGE_FAILED_LOGOUT, err.Error(), nil)
 		ctx.JSON(http.StatusBadRequest, res)
 		return

@@ -22,7 +22,7 @@ run-build: build
 	./main
 
 test:
-	go test -v ./tests
+	go test ./...
 
 test-auth:
 	go test -v ./modules/auth/tests/...
@@ -30,8 +30,8 @@ test-auth:
 test-user:
 	go test -v ./modules/user/tests/...
 
-test-all:
-	go test -v ./modules/.../tests/...
+test-spklu:
+	go test -v ./modules/spklu/tests/...
 
 test-coverage:
 	go test -v -coverprofile=coverage.out ./modules/.../tests/...
@@ -83,13 +83,13 @@ init-docker:
 	docker compose up -d --build
 
 up: 
-	docker-compose up -d
+	docker compose up -d
 
 down:
-	docker-compose down
+	docker compose down
 
 logs:
-	docker-compose logs -f
+	docker compose logs -f
 
 container-go:
 	docker exec -it ${CONTAINER_NAME} /bin/sh

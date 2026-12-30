@@ -1,21 +1,23 @@
 package entities
 
 import (
+	"github.com/google/uuid"
 	"github.com/spark-ngyn/backend/pkg/constants"
 	"github.com/spark-ngyn/backend/pkg/helpers"
-	"github.com/google/uuid"
 	"gorm.io/gorm"
 )
 
 type User struct {
-	ID         uuid.UUID `gorm:"type:uuid;primary_key;default:uuid_generate_v4()" json:"id"`
-	Name       string    `gorm:"type:varchar(100);not null" json:"name"`
-	Email      string    `gorm:"type:varchar(255);uniqueIndex;not null" json:"email"`
-	TelpNumber string    `gorm:"type:varchar(20);index" json:"telp_number"`
-	Password   string    `gorm:"type:varchar(255);not null" json:"password"`
-	Role       string    `gorm:"type:varchar(50);not null;default:'user'" json:"role"`
-	ImageUrl   string    `gorm:"type:varchar(255)" json:"image_url"`
-	IsVerified bool      `gorm:"default:false" json:"is_verified"`
+	ID    uuid.UUID `gorm:"type:uuid;primary_key;default:uuid_generate_v4()" json:"id"`
+	Name  string    `gorm:"type:varchar(100);not null" json:"name"`
+	Email string    `gorm:"type:varchar(255);uniqueIndex;not null" json:"email"`
+	// Nip is the PLN employee number, an alternative to the email at login
+	Nip        *string `gorm:"type:varchar(30);uniqueIndex" json:"nip"`
+	TelpNumber string  `gorm:"type:varchar(20);index" json:"telp_number"`
+	Password   string  `gorm:"type:varchar(255);not null" json:"-"`
+	Role       string  `gorm:"type:varchar(50);not null;default:'user'" json:"role"`
+	ImageUrl   string  `gorm:"type:varchar(255)" json:"image_url"`
+	IsVerified bool    `gorm:"default:false" json:"is_verified"`
 
 	Timestamp
 }

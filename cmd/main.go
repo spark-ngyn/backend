@@ -4,14 +4,14 @@ import (
 	"log"
 	"os"
 
+	"github.com/samber/do"
 	"github.com/spark-ngyn/backend/middlewares"
 	"github.com/spark-ngyn/backend/modules/auth"
+	"github.com/spark-ngyn/backend/modules/spklu"
 	"github.com/spark-ngyn/backend/modules/user"
 	"github.com/spark-ngyn/backend/providers"
 	"github.com/spark-ngyn/backend/script"
-	"github.com/samber/do"
 
-	"github.com/common-nighthawk/go-figure"
 	"github.com/gin-gonic/gin"
 )
 
@@ -25,8 +25,6 @@ func args(injector *do.Injector) bool {
 }
 
 func run(server *gin.Engine) {
-	server.Static("/assets", "./assets")
-
 	port := os.Getenv("GOLANG_PORT")
 	if port == "" {
 		port = "8888"
@@ -38,9 +36,6 @@ func run(server *gin.Engine) {
 	} else {
 		serve = ":" + port
 	}
-
-	myFigure := figure.NewColorFigure("Caknoo", "", "green", true)
-	myFigure.Print()
 
 	if err := server.Run(serve); err != nil {
 		log.Fatalf("error running server: %v", err)
@@ -64,6 +59,7 @@ func main() {
 	// Register module routes
 	user.RegisterRoutes(server, injector)
 	auth.RegisterRoutes(server, injector)
+	spklu.RegisterRoutes(server, injector)
 
 	run(server)
 }

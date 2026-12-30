@@ -34,6 +34,8 @@ func SetupLogger() logger.Interface {
 			SlowThreshold: time.Second,
 			LogLevel:      logger.Info,
 			Colorful:      false,
+			// Keep password hashes and tokens out of the log file
+			ParameterizedQueries: true,
 		},
 	)
 
